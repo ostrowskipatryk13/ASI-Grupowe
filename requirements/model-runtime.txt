@@ -1,0 +1,4 @@
+autogluon.tabular[lightgbm,catboost]==1.6.3
+lightgbm==4.7.0
+catboost==1.2.10
+pyyaml==6.0.2

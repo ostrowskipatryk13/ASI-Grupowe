@@ -1,0 +1,13 @@
+
+
+!constraints.txt
+!requirements/api.txt
+!requirements/model-runtime.txt
+!pyproject.toml
+!README.md
+!src/
+!data/06_models/smoke/
+
+**/__pycache__
+**/*.pyc
+**/*.egg-info

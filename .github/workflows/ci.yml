@@ -53,6 +53,9 @@ jobs:
       - name: Instalacja zależności Sprintu 2
         run: python -m pip install -r requirements/kedro.txt -c constraints.txt
 
+      - name: Instalacja zależności API (Sprint 4)
+        run: python -m pip install -r requirements/api.txt -c constraints.txt
+
       - name: Kedro — sprawdzenie rejestru pipeline'ów
         run: kedro registry list
 

@@ -1,4 +1,5 @@
 import secrets
+import time
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -7,6 +8,7 @@ from fastapi import FastAPI, HTTPException, Security
 from fastapi.security import APIKeyHeader
 from sqlalchemy.exc import SQLAlchemyError
 
+from asi_project.api.logs import log_event
 from asi_project.api.repository import PredictionRepository
 from asi_project.api.schemas import PredictionRequest, PredictionResponse
 from asi_project.api.settings import Settings
@@ -29,9 +31,11 @@ async def lifespan(app: FastAPI):
 
     app.state.repository = PredictionRepository(settings)
 
-    print("Model został załadowany:", app.state.model_version)
-    print("Tryb persistence:", settings.persistence)
-
+    log_event(
+        "startup",
+        model_version=app.state.model_version,
+        persistence=settings.persistence,
+    )
     try:
         yield
     finally:
@@ -55,6 +59,7 @@ def predict(
     request: PredictionRequest,
     api_key: Annotated[str | None, Security(api_key_header)],
 ):
+    start = time.perf_counter()
     expected_key = app.state.settings.api_key.get_secret_value()
 
     if not api_key or not secrets.compare_digest(api_key.encode(), expected_key.encode()):
@@ -94,4 +99,12 @@ def predict(
             detail="Nie udało się zapisać predykcji",
         ) from None
 
+    log_event(
+        "prediction",
+        model_version=result.model_version,
+        label=result.label,
+        probability=round(result.probability, 6),
+        persistence=app.state.settings.persistence,
+        latency_ms=round((time.perf_counter() - start) * 1000, 2),
+    )
     return result

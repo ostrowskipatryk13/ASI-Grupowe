@@ -1,13 +1,21 @@
-
+**
 
 !constraints.txt
+!requirements/
 !requirements/api.txt
 !requirements/model-runtime.txt
 !pyproject.toml
 !README.md
 !src/
+!src/**
+!data/
+!data/06_models/
 !data/06_models/smoke/
+!data/06_models/smoke/**
 
 **/__pycache__
 **/*.pyc
 **/*.egg-info
+**/.env
+**/.env.*
+**/*.sqlite
